@@ -31,6 +31,21 @@ function main(): void {
       `entry must be 1-600 characters, got ${text.length}`,
     );
   }
+  // The brief is strict: one slice of bread, at most four pantry
+  // ingredients. Fail loudly here rather than shipping a recipe
+  // that drifted out of the brief.
+  const mustContain = [
+    "one thick slice",
+    "butter",
+    "honey",
+    "soy sauce",
+    "sesame",
+  ];
+  for (const phrase of mustContain) {
+    if (!text.toLowerCase().includes(phrase)) {
+      throw new Error(`recipe is missing required phrase: ${phrase}`);
+    }
+  }
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
   writeFileSync(OUTPUT_PATH, text, "utf8");
   console.log(`wrote ${text.length} characters to ${OUTPUT_PATH}`);
